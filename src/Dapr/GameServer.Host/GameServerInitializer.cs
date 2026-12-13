@@ -65,6 +65,12 @@ public class GameServerInitializer
             index++;
         }
 
+        if (KcpTransportSettings.GetPort(this._definition.ServerID) is { } kcpPort
+            && this._definition.Endpoints.FirstOrDefault() is { } kcpEndpoint)
+        {
+            this._gameServer.AddListener(new KcpGameServerListener(kcpEndpoint, this._gameServer.Context, kcpPort, this._loggerFactory));
+        }
+
         using var context = this._contextProvider.CreateNewConfigurationContext();
         await this.LoadGameClientDefinitionsAsync(context).ConfigureAwait(false);
     }

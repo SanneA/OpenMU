@@ -67,13 +67,27 @@ public sealed class Connection : PacketPipeReaderBase, IConnection
     /// <param name="encryptionPipe">The encryption pipe.</param>
     /// <param name="logger">The logger.</param>
     public Connection(IDuplexPipe duplexPipe, IPipelinedDecryptor? decryptionPipe, IPipelinedEncryptor? encryptionPipe, ILogger<Connection> logger)
+        : this(duplexPipe, decryptionPipe, encryptionPipe, logger, null, null)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Connection" /> class.
+    /// </summary>
+    /// <param name="duplexPipe">The duplex pipe of the connection.</param>
+    /// <param name="decryptionPipe">The decryption pipe.</param>
+    /// <param name="encryptionPipe">The encryption pipe.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="remoteEndPoint">The remote endpoint, when the pipe is not a socket connection.</param>
+    /// <param name="localEndPoint">The local endpoint, when the pipe is not a socket connection.</param>
+    public Connection(IDuplexPipe duplexPipe, IPipelinedDecryptor? decryptionPipe, IPipelinedEncryptor? encryptionPipe, ILogger<Connection> logger, EndPoint? remoteEndPoint, EndPoint? localEndPoint)
     {
         this._duplexPipe = duplexPipe;
         this._encryptionPipe = encryptionPipe;
         this._logger = logger;
         this.Source = decryptionPipe?.Reader ?? this._duplexPipe!.Input;
-        this._remoteEndPoint = this.SocketConnection?.Socket.RemoteEndPoint ?? new IPEndPoint(IPAddress.Any, 0);
-        this.LocalEndPoint = this.SocketConnection?.Socket.LocalEndPoint;
+        this._remoteEndPoint = remoteEndPoint ?? this.SocketConnection?.Socket.RemoteEndPoint ?? new IPEndPoint(IPAddress.Any, 0);
+        this.LocalEndPoint = localEndPoint ?? this.SocketConnection?.Socket.LocalEndPoint;
         this.OutputLock = new();
     }
 

@@ -196,6 +196,12 @@ public sealed class GameServerContainer : ServerContainerBase, IGameServerInstan
             gameServer.AddListener(new DefaultTcpGameServerListener(endpoint, gameServer.CreateServerInfo(), gameServer.Context, this._connectServerContainer.GetObserver(endpoint.Client!), this._ipResolver, this._loggerFactory));
         }
 
+        if (KcpTransportSettings.GetPort(gameServerDefinition.ServerID) is { } kcpPort
+            && gameServerDefinition.Endpoints.FirstOrDefault() is { } kcpEndpoint)
+        {
+            gameServer.AddListener(new KcpGameServerListener(kcpEndpoint, gameServer.Context, kcpPort, this._loggerFactory));
+        }
+
         this._servers.Add(gameServer);
         this._gameServers.Add(gameServer.Id, gameServer);
         this._logger.LogInformation($"Game Server {gameServer.Id} - [{gameServer.Description}] initialized");

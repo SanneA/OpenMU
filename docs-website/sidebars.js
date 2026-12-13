@@ -78,6 +78,7 @@ const sidebars = {
       items: [
         "development/architecture",
         "development/solution-structure",
+        "development/kcp-transport",
         "development/contributing",
       ],
     },
